@@ -10,7 +10,7 @@ df = shiller()
 d = df.loc["1950-01":].dropna(subset=["Dividend"])
 p, div, cpi = d["SP500"], d["Dividend"], d["Consumer Price Index"]
 nominal = 10000 * ((p + div / 12) / p.shift(1)).fillna(1).cumprod()
-real = nominal * cpi.iloc[0] / cpi
+real = nominal * cpi.iloc[0] / cpi  # value in 1950 dollars (purchasing power of 1950)
 years = (len(d) - 1) / 12
 end = d.index[-1]
 
@@ -19,7 +19,7 @@ print(f"CAGR nominal {((nominal.iloc[-1]/1e4)**(1/years)-1)*100:.2f}%, real {((r
 
 fig, ax = canvas(
     "What $10,000 in US stocks became since 1950",
-    "S&P 500 with dividends reinvested, before and after inflation (log scale)",
+    "S&P 500 with dividends reinvested, nominal and in 1950 dollars (log scale)",
     f"Source: Robert Shiller, S&P 500 monthly data incl. dividends and CPI, Jan 1950 to {end:%b %Y}. Before taxes and costs.",
 )
 ax.set_yscale("log")
@@ -32,6 +32,6 @@ ax.minorticks_off()
 ax.set_xlim(pd.Timestamp("1950-01-01"), end)
 ax.set_ylim(5e3, 2e8)
 fmt = lambda v: f"${v/1e6:.1f}M" if v >= 1e6 else f"${v/1e3:.0f}K"
-label_end(ax, nominal, GOLD, f"{fmt(nominal.iloc[-1])}\nBefore inflation")
-label_end(ax, real, MUTED, f"{fmt(real.iloc[-1])}\nAfter inflation")
+label_end(ax, nominal, GOLD, f"{fmt(nominal.iloc[-1])}\nin today's dollars")
+label_end(ax, real, MUTED, f"{fmt(real.iloc[-1])}\nin 1950 dollars")
 print(save(fig, "growth_10k_since_1950.png"))
