@@ -7,16 +7,23 @@ Maßgeblich für Farben und Schriften ist die Notion-Seite „Accelith Brand und
 ## Aufbau
 
 - `accelith_style.py`: Vorlage (Navy-Hintergrund, Gold als Akzent, Playfair Display und DM Sans, 1600 × 900 px)
+- `cards.py`: Karten im Format 4:5 (Kennzahl mit Satz und Quelle, oder Textkarte) für Fundstücke, Zitate und Persönliches
+- `video.py`: animierte Linien-Charts als MP4 in 4:5, 9:16 oder 16:9
 - `data.py`: öffentliche Datenquellen, die aus der Cloud erreichbar sind
 - `charts/`: ein Skript je Chart
 - `fonts/`: Schriften unter der SIL Open Font License (Lizenztexte liegen bei)
-- `output/`: erzeugte Bilder (nicht im Repository)
+- `posts/JJJJ-MM/`: veröffentlichte Bilder und Videos, abgerufen von Buffer
+- `output/`: Arbeitsdateien (nicht im Repository)
 
 ## Nutzung
 
 ```
 pip install -r requirements.txt
 python charts/growth_10k_since_1950.py
+python charts/growth_10k_since_1950_video.py 4x5
+python charts/growth_10k_since_1950_video.py 9x16 preview
 ```
+
+Mit `preview` entstehen statt des Videos einzelne Standbilder zur Kontrolle. Für Videos wird ffmpeg benötigt.
 
 Das Bild liegt danach in `output/`. Jede Zahl im Begleittext eines Posts wird vor der Veröffentlichung an der Quelle geprüft.
