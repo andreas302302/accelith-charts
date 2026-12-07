@@ -1,6 +1,6 @@
 """Download public data sources into data/ (runs daily as GitHub Action "Data sync").
 
-Cloud tasks cannot reach FRED, Stooq, Kenneth French or Damodaran directly,
+Cloud tasks cannot reach FRED, Yahoo Finance, Kenneth French or Damodaran directly,
 but they can read this repository. This script stores the original files
 unchanged and writes data/catalog.json with title, source page and data status.
 
@@ -13,6 +13,7 @@ import io
 import json
 import os
 import sys
+import urllib.parse
 import urllib.request
 import zipfile
 
@@ -37,11 +38,11 @@ FRED = [
     ("T10YIE", "10-Year breakeven inflation rate", "percent"),
 ]
 
-# Stooq daily prices: (symbol, title)
-STOOQ = [
-    ("spy.us", "SPDR S&P 500 ETF (SPY), cap weighted"),
-    ("rsp.us", "Invesco S&P 500 Equal Weight ETF (RSP)"),
-    ("^spx", "S&P 500 index (price)"),
+# Yahoo Finance daily prices incl. dividend-adjusted close: (symbol, file name, title)
+YAHOO = [
+    ("SPY", "spy", "SPDR S&P 500 ETF (SPY), cap weighted"),
+    ("RSP", "rsp", "Invesco S&P 500 Equal Weight ETF (RSP)"),
+    ("^GSPC", "spx", "S&P 500 index (price)"),
 ]
 
 # Kenneth French Data Library: (file stem, title)
@@ -128,18 +129,26 @@ def main():
             if key in old:
                 cat[key] = old[key]
 
-    for sym, title in STOOQ:
-        name = sym.replace("^", "").replace(".", "_")
-        key = f"stooq/{name}"
+    for sym, name, title in YAHOO:
+        key = f"yahoo/{name}"
         try:
-            c = get(f"https://stooq.com/q/d/l/?s={sym}&i=d")
-            if not c.startswith(b"Date"):
-                raise ValueError(c[:80].decode(errors="replace"))
-            cat[key] = entry(old, key, changed=write(f"stooq/{name}.csv", c), file=f"data/stooq/{name}.csv",
-                             title=title, unit="price (close, not adjusted for dividends)", source="Stooq",
-                             source_page=f"https://stooq.com/q/?s={sym}", last_observation=last_obs_csv(c))
+            j = json.loads(get("https://query1.finance.yahoo.com/v8/finance/chart/"
+                               f"{urllib.parse.quote(sym)}?range=max&interval=1d&events=div"))
+            r = j["chart"]["result"][0]
+            q = r["indicators"]["quote"][0]
+            adj = r["indicators"].get("adjclose", [{}])[0].get("adjclose")
+            df = pd.DataFrame({"Date": pd.to_datetime(r["timestamp"], unit="s").strftime("%Y-%m-%d"),
+                               "Open": q["open"], "High": q["high"], "Low": q["low"], "Close": q["close"],
+                               "AdjClose": adj if adj else q["close"], "Volume": q["volume"]}).dropna(subset=["Close"])
+            if len(df) < 1000:
+                raise ValueError(f"only {len(df)} rows")
+            c = df.to_csv(index=False, float_format="%.4f").encode()
+            cat[key] = entry(old, key, changed=write(f"yahoo/{name}.csv", c), file=f"data/yahoo/{name}.csv",
+                             title=title, unit="USD; AdjClose adjusted for dividends and splits", source="Yahoo Finance",
+                             source_page=f"https://finance.yahoo.com/quote/{urllib.parse.quote(sym)}/history",
+                             last_observation=df["Date"].iloc[-1])
         except Exception as ex:
-            errors.append(f"{key}: {ex}")
+            errors.append(f"{key}: {str(ex)[:200]}")
             if key in old:
                 cat[key] = old[key]
 
@@ -195,7 +204,7 @@ def main():
     for e in errors:
         print("ERROR", e)
     # Fail the run (and trigger a GitHub mail) only if more than a third of the sources failed.
-    total = len(FRED) + len(STOOQ) + len(FRENCH) + len(DAMODARAN) + 1
+    total = len(FRED) + len(YAHOO) + len(FRENCH) + len(DAMODARAN) + 1
     sys.exit(1 if len(errors) > total / 3 else 0)
 
 

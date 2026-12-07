@@ -48,9 +48,10 @@ def fred(series_id):
     return df["value"].rename(series_id)
 
 
-def stooq(name):
-    """Daily OHLC prices from Stooq, e.g. stooq("spy_us"), stooq("rsp_us"), stooq("spx")."""
-    df = pd.read_csv(io.BytesIO(_read(f"data/stooq/{name}.csv")), parse_dates=["Date"])
+def yahoo(name):
+    """Daily prices from Yahoo Finance: yahoo("spy"), yahoo("rsp"), yahoo("spx").
+    Column AdjClose includes reinvested dividends (total return)."""
+    df = pd.read_csv(io.BytesIO(_read(f"data/yahoo/{name}.csv")), parse_dates=["Date"])
     return df.set_index("Date")
 
 
