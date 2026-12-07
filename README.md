@@ -7,7 +7,7 @@ Maßgeblich für Farben und Schriften ist die Notion-Seite „Accelith Brand und
 ## Aufbau
 
 - `accelith_style.py`: Vorlage (Navy-Hintergrund, Gold als Akzent, Playfair Display und DM Sans, 1600 × 900 px)
-- `cards.py`: Karten im Format 4:5 (Kennzahl mit Satz und Quelle, oder Textkarte) für Fundstücke, Zitate und Persönliches
+- `cards.py`: Karten im Format 4:5 (Kennzahl mit Satz und Quelle, oder Textkarte) für Tagespost, Research Posts, Zitate und Persönliches
 - `video.py`: animierte Linien-Charts als MP4 in 4:5, 9:16 oder 16:9
 - `data.py`: Zugriff auf die Daten (Shiller, FRED, Yahoo Finance, Kenneth French, Damodaran)
 - `fetch_data.py` und `.github/workflows/data-sync.yml`: täglicher Datenabruf (GitHub Action „Data sync“, gestartet von cron-job.org täglich 04:23 UTC, überwacht über healthchecks.io und Issues mit Label „fehler“) nach `data/`; die Cloud-Aufgaben erreichen die Quellen nicht direkt, wohl aber dieses Repository

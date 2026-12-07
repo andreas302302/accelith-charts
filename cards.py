@@ -1,4 +1,4 @@
-"""Accelith cards for social posts (Fundstuecke, quotes, personal notes).
+"""Accelith cards for social posts (daily post, research posts, quotes, personal notes).
 
 A card carries one checked key figure or one sentence, plus the source.
 Format 4:5, 1080 x 1350 px, CI colors and fonts from accelith_style.

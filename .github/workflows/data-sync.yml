@@ -1,7 +1,7 @@
 name: Data sync
 
 # Mirrors public data sources into data/ (fetch_data.py).
-# Started by cron-job.org (workflow_dispatch), daily 04:23 UTC, before the Fundstueck task (06:47 Berlin).
+# Started by cron-job.org (workflow_dispatch), daily 04:23 UTC, before the Tagespost task (06:47 Berlin).
 # Monitoring: healthchecks.io check "Data sync" (secret HC_PING_URL); failed sources open the issue
 # "Data sync: Quellen fehlgeschlagen" (label fehler), which the Meldungen-Abgleich in accelith-monitoring
 # copies to Notion "Meldungen". The issue closes itself once all sources work again.

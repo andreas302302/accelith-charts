@@ -1,6 +1,6 @@
 """Generic line chart in Accelith CI from one or two mirrored series.
 
-Used by the Fundstueck task when a topic matches a dataset in data/catalog.json.
+Used by the Tagespost task and for research posts when a topic matches a dataset in data/catalog.json.
 Prints the last value of each line so the post text can quote it exactly.
 
 Examples:
