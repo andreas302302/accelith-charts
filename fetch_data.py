@@ -36,6 +36,8 @@ FRED = [
     ("VIXCLS", "CBOE Volatility Index (VIX)", "index"),
     ("CPIAUCSL", "US Consumer Price Index, all items", "index 1982-84=100"),
     ("T10YIE", "10-Year breakeven inflation rate", "percent"),
+    ("TB3MS", "3-Month Treasury Bill secondary market rate, monthly", "percent"),
+    ("GS10", "10-Year Treasury constant maturity rate, monthly", "percent"),
 ]
 
 # Yahoo Finance daily prices incl. dividend-adjusted close: (symbol, file name, title)
