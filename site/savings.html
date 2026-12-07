@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accelith · What $100 a month became over 30 years</title>
+<style>
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:400;font-display:swap;src:url('assets/dm-sans-latin-400-normal.woff2') format('woff2');}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:500;font-display:swap;src:url('assets/dm-sans-latin-500-normal.woff2') format('woff2');}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:600;font-display:swap;src:url('assets/dm-sans-latin-600-normal.woff2') format('woff2');}
+:root{--navy:#0D1F3C;--steel:#5A7099;--muted:#9AACBE;--bord:#e8e4dc;--bg:#f6f4ef;--neg:#B03020;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);font-family:'DM Sans',system-ui,-apple-system,sans-serif;color:var(--navy);}
+.sav{margin:0;padding:4px 0 0;}
+.sav .lbl{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);margin:8px 0 10px;}
+.sav .intro{font-size:15px;color:var(--navy);margin:0 0 18px;line-height:1.5;}
+.sav .pills{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px;}
+.sav .pill{flex:1 1 150px;min-width:130px;padding:14px 16px;border:1px solid var(--bord);border-radius:4px;background:transparent;}
+.sav .pill .pl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--steel);margin-bottom:8px;}
+.sav .pill .pv{font-size:18px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1;}
+.sav .pill .ps{font-size:11px;color:var(--neg);margin-top:5px;font-variant-numeric:tabular-nums;}
+.sav .cap{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);margin-bottom:10px;}
+.sav .chartbox{position:relative;height:380px;margin-bottom:14px;}
+.sav .legend{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;margin-bottom:26px;}
+.sav .legend div{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--steel);}
+.sav .disc{font-size:11px;color:var(--muted);line-height:1.6;padding-top:14px;}
+@media (max-width:600px){.sav .chartbox{height:300px;}.sav .intro{font-size:14px;}}
+</style>
+</head>
+<body>
+<div class="sav">
+  <div class="lbl">What $100 a month became over 30 years · after inflation, in today's dollars · US data, 1996 to 2025</div>
+  <p class="intro">$100 a month for 30 years adds up to $36,000 saved. Its value today, after inflation:</p>
+  <div class="pills">
+    <div class="pill"><div class="pl">Stocks</div><div class="pv">$144,852</div></div>
+    <div class="pill"><div class="pl">Bonds</div><div class="pv">$36,124</div></div>
+    <div class="pill"><div class="pl">Savings account</div><div class="pv">$32,275</div></div>
+    <div class="pill"><div class="pl">Cash</div><div class="pv">$24,353</div><div class="ps">$11,647 (32%) lost to inflation</div></div>
+  </div>
+  <div class="cap">Value of the savings plan at year end</div>
+  <div class="chartbox"><canvas id="c" aria-label="Line chart: value of $100 a month over 30 years in stocks, bonds, a savings account and cash, after inflation" role="img"></canvas></div>
+  <div class="legend" id="lg"></div>
+  <div class="disc">Monthly saving of $100 in today's dollars, invested at the start of each year, returns reinvested, before taxes and costs. Annual data from Aswath Damodaran, NYU Stern: S&amp;P 500 including dividends, 3-month US Treasury bills, 10-year US Treasury bonds and US consumer prices. Past performance is not a reliable indicator of future results. Not investment advice.</div>
+</div>
+<script src="assets/chart.umd.min.js"></script>
+<script>
+document.fonts.ready.then(function(){
+  Chart.defaults.font.family="'DM Sans',system-ui,sans-serif";
+  var NAVY="#0D1F3C",STEEL="#5A7099",MUTED="#9AACBE",BORD="#e8e4dc";
+  var d={"labels": [1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025], "stocks": [1425, 3435, 5854, 8305, 8363, 8301, 7242, 10636, 12694, 14085, 17233, 18682, 12603, 16922, 20502, 21519, 25879, 35254, 41074, 42546, 47903, 58478, 56085, 73485, 86961, 105814, 82393, 101961, 125209, 144852], "bonds": [1178, 2571, 4264, 4882, 6863, 8382, 10775, 11798, 13153, 14277, 15390, 17567, 22518, 20523, 23214, 27514, 29061, 27099, 31105, 32483, 33226, 34660, 35182, 38996, 44150, 40498, 32186, 33557, 33228, 36124], "savings": [1221, 2504, 3825, 5127, 6487, 7833, 8968, 10083, 11081, 12257, 13760, 15018, 16430, 17188, 18143, 18796, 19671, 20575, 21618, 22664, 23454, 24374, 25589, 26743, 27667, 26980, 27025, 28751, 30618, 32275], "cash": [1161, 2322, 3466, 4544, 5556, 6653, 7670, 8707, 9594, 10438, 11349, 12057, 13245, 14063, 15038, 15770, 16680, 17616, 18674, 19730, 20505, 21257, 22036, 22717, 23595, 23165, 22888, 23307, 23819, 24353]};
+  var sets=[
+    {key:"stocks",label:"Stocks (S&P 500)",color:NAVY,width:2.2,dash:[]},
+    {key:"bonds",label:"Bonds (10-year Treasury)",color:STEEL,width:1.6,dash:[6,3]},
+    {key:"savings",label:"Savings account (3-month T-bill)",color:STEEL,width:1.6,dash:[1.5,2.5]},
+    {key:"cash",label:"Cash",color:MUTED,width:1.6,dash:[4,2,1,2]}
+  ];
+  var usd=function(v){return "$"+Math.round(v).toLocaleString("en-US");};
+  var k=function(v){return v===0?"$0":"$"+Math.round(v/1000)+"K";};
+  new Chart(document.getElementById("c"),{
+    type:"line",
+    data:{labels:d.labels,datasets:sets.map(function(s){return {label:s.label,data:d[s.key],borderColor:s.color,borderWidth:s.width,borderDash:s.dash,pointRadius:0,pointHoverRadius:3,pointBackgroundColor:s.color,tension:0};})},
+    options:{
+      responsive:true,maintainAspectRatio:false,animation:false,
+      interaction:{mode:"index",intersect:false},
+      plugins:{legend:{display:false},tooltip:{backgroundColor:"#fff",titleColor:NAVY,bodyColor:NAVY,borderColor:BORD,borderWidth:1,padding:10,
+        titleFont:{family:"DM Sans",size:11},bodyFont:{family:"DM Sans",size:11},
+        callbacks:{title:function(i){return "End of "+i[0].label;},label:function(c){return " "+c.dataset.label+": "+usd(c.parsed.y);}}}},
+      scales:{
+        x:{grid:{display:false},border:{color:BORD},ticks:{color:STEEL,font:{family:"DM Sans",size:10},maxRotation:0,autoSkip:true,maxTicksLimit:8}},
+        y:{beginAtZero:true,grid:{color:BORD},border:{display:false},ticks:{color:STEEL,font:{family:"DM Sans",size:10},callback:k}}
+      }
+    }
+  });
+  var lg=document.getElementById("lg");
+  sets.forEach(function(s){
+    var el=document.createElement("div");
+    var dash=s.dash.length?"border-top:"+s.width+"px dashed "+s.color:"border-top:"+s.width+"px solid "+s.color;
+    if(s.key==="savings")dash="border-top:"+s.width+"px dotted "+s.color;
+    el.innerHTML='<span style="display:inline-block;width:22px;'+dash+'"></span>'+s.label;
+    lg.appendChild(el);
+  });
+});
+</script>
+</body>
+</html>
