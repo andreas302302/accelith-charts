@@ -12,7 +12,7 @@ Maßgeblich für Farben und Schriften ist die Notion-Seite „Accelith Brand und
 - `data.py`: Zugriff auf die Daten (Shiller, FRED, Yahoo Finance, Kenneth French, Damodaran)
 - `fetch_data.py` und `.github/workflows/data-sync.yml`: täglicher Datenabruf (GitHub Action „Data sync“, gestartet von cron-job.org täglich 04:23 UTC, überwacht über healthchecks.io und Issues mit Label „fehler“) nach `data/`; die Cloud-Aufgaben erreichen die Quellen nicht direkt, wohl aber dieses Repository
 - `data/catalog.json`: alle gespiegelten Datensätze mit Titel, Quelle, Quellseite und letzter Beobachtung
-- `charts/build_savings_page.py` und `site/savings.html`: interaktiver Chart für die Startseite von accelith.com (100 US-Dollar im Monat über 30 Jahre in Aktien, Anleihen, Sparkonto und Bargeld, nach Inflation), per GitHub Pages ausgeliefert und als iframe eingebunden; wird bei jedem Data sync neu gebaut
+- `charts/build_savings_page.py` und `site/savings.html`: interaktiver Chart für die Startseite von accelith.com (100 US-Dollar im Monat über 30 Jahre in Aktien, Anleihen, Sparkonto und Bargeld, nach Inflation, Monatsdaten aus Shiller und FRED), per GitHub Pages ausgeliefert und als iframe eingebunden; wird bei jedem Data sync neu gebaut
 - `charts/series_line.py`: allgemeiner Linien-Chart aus einer oder zwei FRED-Reihen (16:9 oder 4:5)
 - `charts/`: ein Skript je Chart
 - `fonts/`: Schriften unter der SIL Open Font License (Lizenztexte liegen bei)

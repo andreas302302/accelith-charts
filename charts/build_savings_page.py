@@ -3,11 +3,10 @@ a savings account and cash, after inflation. Interactive chart for the accelith.
 homepage (embedded as iframe, served by GitHub Pages), styled like the Meridian and
 Gravity track records.
 
-Data: Aswath Damodaran, NYU Stern, data/damodaran/histretSP.xls, sheet "Returns by year"
-(real annual returns of the S&P 500 incl. dividends, 3-month T-bills, 10-year T-bonds,
-and US CPI inflation). $1,200 per year in today's dollars, invested at the start of each
-year, returns reinvested, before taxes and costs. The window always covers the latest
-30 full years in the file.
+Data, monthly: Robert Shiller (S&P 500 price, dividends, CPI), FRED TB3MS (3-month T-bill)
+and GS10 (10-year Treasury, returns derived from yield changes). $100 per month in
+today's dollars, invested at the start of each month, returns reinvested, before taxes
+and costs. The window always covers the latest 360 months with complete data.
 
 Run: python charts/build_savings_page.py  (also runs in the GitHub Action "Data sync")
 """
@@ -17,40 +16,51 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import pandas as pd
-from data import damodaran_path
+from data import fred, shiller
 
-YEARS, YEARLY = 30, 1200
+YEARS, MONTHLY = 30, 100
+MONTHS = YEARS * 12
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "site", "savings.html")
 
-raw = pd.read_excel(damodaran_path("histretSP.xls"), "Returns by year", header=None)
-rows = raw.iloc[20:].copy()
-rows = rows[pd.to_numeric(rows[0], errors="coerce").notna()]
-rows.index = rows[0].astype(int)
-END = int(rows.index.max())
-START = END - YEARS + 1
-real = pd.DataFrame({
-    "stocks": rows[21].astype(float),               # S&P 500 incl. dividends, real
-    "bonds": rows[24].astype(float),                # 10-year US Treasury, real
-    "savings": rows[23].astype(float),              # 3-month T-bill, real
-    "cash": 1 / (1 + rows[20].astype(float)) - 1,   # no interest
-}).loc[START:END]
-assert len(real) == YEARS and not real.isna().any().any(), "incomplete Damodaran data"
+# Monthly data: Shiller (S&P 500 price, dividends, CPI), FRED TB3MS (3-month T-bill) and GS10 (10-year Treasury)
+sh = shiller()
+tb = fred("TB3MS") / 100
+gs = fred("GS10") / 100
+df = pd.DataFrame({"p": sh["SP500"], "d": sh["Dividend"], "cpi": sh["Consumer Price Index"]}).join(
+    pd.DataFrame({"tb": tb, "gs": gs}), how="inner").dropna()
+# monthly nominal returns earned during month t (from t to t+1)
+stock = (df["p"].shift(-1) + df["d"] / 12) / df["p"] - 1
+def bond_ret(y0, y1, n=10):
+    # par bond with coupon y0 repriced at y1 after one month, maturity kept at 10 years (Damodaran method, monthly)
+    price = (y0 / y1) * (1 - (1 + y1) ** -n) + (1 + y1) ** -n if y1 > 0 else 1 + y0 * n
+    return price - 1 + y0 / 12
+bond = pd.Series([bond_ret(a, b) for a, b in zip(df["gs"], df["gs"].shift(-1))], index=df.index)
+bill = df["tb"] / 12
+infl = df["cpi"].shift(-1) / df["cpi"] - 1
+nominal = pd.DataFrame({"stocks": stock, "bonds": bond, "savings": bill, "cash": 0.0}).dropna()
+nominal = nominal.loc[nominal.index.intersection(infl.dropna().index)]
+nominal = nominal.iloc[-MONTHS:]
+real = (1 + nominal).div(1 + infl.loc[nominal.index], axis=0) - 1
+assert len(real) == MONTHS and not real.isna().any().any(), "incomplete monthly data"
+FIRST = real.index[0]
+LAST = real.index[-1] + pd.offsets.MonthBegin(1)   # values are as of the start of the following month
 
 series = {}
 for col in real:
     w, vals = 0.0, []
     for r in real[col]:
-        w = (w + YEARLY) * (1 + r)
+        w = (w + MONTHLY) * (1 + r)
         vals.append(round(w))
     series[col] = vals
-labels = list(range(START, END + 1))
-saved = YEARLY * YEARS
+labels = [(d + pd.offsets.MonthBegin(1)).strftime("%Y-%m") for d in real.index]
+saved = MONTHLY * MONTHS
 lost = saved - series["cash"][-1]
+PERIOD = f"{FIRST:%b %Y} to {(LAST - pd.offsets.MonthBegin(1)):%b %Y}"
 
 for k, v in series.items():
     print(f"{k}: ${v[-1]:,}")
-print(f"saved ${saved:,}, lost to inflation ${lost:,} ({lost / saved:.0%})")
+print(f"{PERIOD}: saved ${saved:,}, lost to inflation ${lost:,} ({lost / saved:.0%})")
 
 fmt = lambda v: f"${v:,.0f}"
 data_js = json.dumps({"labels": labels, **series})
@@ -86,7 +96,7 @@ body{{margin:0;background:var(--bg);font-family:'DM Sans',system-ui,-apple-syste
 </head>
 <body>
 <div class="sav">
-  <div class="lbl">What $100 a month became over {YEARS} years · after inflation, in today's dollars · US data, {START} to {END}</div>
+  <div class="lbl">What $100 a month became over {YEARS} years · after inflation, in today's dollars · US data, {PERIOD}</div>
   <p class="intro">$100 a month for {YEARS} years adds up to {fmt(saved)} saved. Its value today, after inflation:</p>
   <div class="pills">
     <div class="pill"><div class="pl">Stocks</div><div class="pv">{fmt(series["stocks"][-1])}</div></div>
@@ -94,10 +104,10 @@ body{{margin:0;background:var(--bg);font-family:'DM Sans',system-ui,-apple-syste
     <div class="pill"><div class="pl">Savings account</div><div class="pv">{fmt(series["savings"][-1])}</div></div>
     <div class="pill"><div class="pl">Cash</div><div class="pv">{fmt(series["cash"][-1])}</div><div class="ps">{fmt(lost)} ({lost / saved:.0%}) lost to inflation</div></div>
   </div>
-  <div class="cap">Value of the savings plan at year end</div>
+  <div class="cap">Value of the savings plan, monthly</div>
   <div class="chartbox"><canvas id="c" aria-label="Line chart: value of $100 a month over {YEARS} years in stocks, bonds, a savings account and cash, after inflation" role="img"></canvas></div>
   <div class="legend" id="lg"></div>
-  <div class="disc">Monthly saving of $100 in today's dollars, invested at the start of each year, returns reinvested, before taxes and costs. Annual data from Aswath Damodaran, NYU Stern: S&amp;P 500 including dividends, 3-month US Treasury bills, 10-year US Treasury bonds and US consumer prices. Past performance is not a reliable indicator of future results. Not investment advice.</div>
+  <div class="disc">Monthly saving of $100 in today's dollars, invested at the start of each month, returns reinvested, before taxes and costs. Monthly data: S&amp;P 500 including dividends and US consumer prices from Robert Shiller; 3-month US Treasury bill rate and 10-year US Treasury yield from FRED, with bond returns derived from yield changes. Past performance is not a reliable indicator of future results. Not investment advice.</div>
 </div>
 <script src="assets/chart.umd.min.js"></script>
 <script>
@@ -121,9 +131,9 @@ document.fonts.ready.then(function(){{
       interaction:{{mode:"index",intersect:false}},
       plugins:{{legend:{{display:false}},tooltip:{{backgroundColor:"#fff",titleColor:NAVY,bodyColor:NAVY,borderColor:BORD,borderWidth:1,padding:10,
         titleFont:{{family:"DM Sans",size:11}},bodyFont:{{family:"DM Sans",size:11}},
-        callbacks:{{title:function(i){{return "End of "+i[0].label;}},label:function(c){{return " "+c.dataset.label+": "+usd(c.parsed.y);}}}}}}}},
+        callbacks:{{title:function(i){{var p=i[0].label.split("-");return new Date(+p[0],+p[1]-1,1).toLocaleDateString("en-US",{{month:"short",year:"numeric"}});}},label:function(c){{return " "+c.dataset.label+": "+usd(c.parsed.y);}}}}}}}},
       scales:{{
-        x:{{grid:{{display:false}},border:{{color:BORD}},ticks:{{color:STEEL,font:{{family:"DM Sans",size:10}},maxRotation:0,autoSkip:true,maxTicksLimit:8}}}},
+        x:{{grid:{{display:false}},border:{{color:BORD}},ticks:{{color:STEEL,font:{{family:"DM Sans",size:10}},maxRotation:0,autoSkip:false,callback:function(v,i){{var l=d.labels[i];return (l.slice(5)==="01"&&(+l.slice(0,4))%4===0)?l.slice(0,4):"";}}}}}},
         y:{{beginAtZero:true,grid:{{color:BORD}},border:{{display:false}},ticks:{{color:STEEL,font:{{family:"DM Sans",size:10}},callback:k}}}}
       }}
     }}
