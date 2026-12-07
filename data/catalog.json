@@ -144,6 +144,33 @@
       "source_page": "https://shillerdata.com/",
       "last_observation": "2026-12-01",
       "last_changed": "2026-12-07"
+    },
+    "yahoo/rsp": {
+      "file": "data/yahoo/rsp.csv",
+      "title": "Invesco S&P 500 Equal Weight ETF (RSP)",
+      "unit": "USD; AdjClose adjusted for dividends and splits",
+      "source": "Yahoo Finance",
+      "source_page": "https://finance.yahoo.com/quote/RSP/history",
+      "last_observation": "2026-12-04",
+      "last_changed": "2026-12-07"
+    },
+    "yahoo/spx": {
+      "file": "data/yahoo/spx.csv",
+      "title": "S&P 500 index (price)",
+      "unit": "USD; AdjClose adjusted for dividends and splits",
+      "source": "Yahoo Finance",
+      "source_page": "https://finance.yahoo.com/quote/%5EGSPC/history",
+      "last_observation": "2026-12-04",
+      "last_changed": "2026-12-07"
+    },
+    "yahoo/spy": {
+      "file": "data/yahoo/spy.csv",
+      "title": "SPDR S&P 500 ETF (SPY), cap weighted",
+      "unit": "USD; AdjClose adjusted for dividends and splits",
+      "source": "Yahoo Finance",
+      "source_page": "https://finance.yahoo.com/quote/SPY/history",
+      "last_observation": "2026-12-04",
+      "last_changed": "2026-12-07"
     }
   }
 }
