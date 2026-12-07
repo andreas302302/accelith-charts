@@ -19,6 +19,7 @@ body{margin:0;background:var(--bg);font-family:'DM Sans',system-ui,-apple-system
 .sav .pill .pl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--steel);margin-bottom:8px;}
 .sav .pill .pv{font-size:18px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1;}
 .sav .pill .ps{font-size:11px;color:var(--neg);margin-top:5px;font-variant-numeric:tabular-nums;}
+.sav .pill .ps.pos{color:var(--navy);}
 .sav .cap{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);margin-bottom:10px;}
 .sav .chartbox{position:relative;height:380px;margin-bottom:14px;}
 .sav .legend{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;margin-bottom:26px;}
@@ -30,11 +31,11 @@ body{margin:0;background:var(--bg);font-family:'DM Sans',system-ui,-apple-system
 <body>
 <div class="sav">
   <div class="lbl">What $100 a month became over 30 years · after inflation, in today's dollars · US data, Sep 1996 to Aug 2026</div>
-  <p class="intro">$100 a month for 30 years adds up to $36,000 saved. Its value today, after inflation:</p>
+  <p class="intro">$100 a month for 30 years adds up to $36,000 saved. After inflation, only the stock savings plan is worth more today than the amount saved:</p>
   <div class="pills">
-    <div class="pill"><div class="pl">Stocks</div><div class="pv">$148,549</div></div>
-    <div class="pill"><div class="pl">Bonds</div><div class="pv">$34,224</div></div>
-    <div class="pill"><div class="pl">Savings account</div><div class="pv">$32,060</div></div>
+    <div class="pill"><div class="pl">Stocks</div><div class="pv">$148,549</div><div class="ps pos">4.1 times the amount saved</div></div>
+    <div class="pill"><div class="pl">Bonds</div><div class="pv">$34,224</div><div class="ps">$1,776 (5%) lost to inflation</div></div>
+    <div class="pill"><div class="pl">Savings account</div><div class="pv">$32,060</div><div class="ps">$3,940 (11%) lost to inflation</div></div>
     <div class="pill"><div class="pl">Cash</div><div class="pv">$24,340</div><div class="ps">$11,660 (32%) lost to inflation</div></div>
   </div>
   <div class="cap">Value of the savings plan, monthly</div>

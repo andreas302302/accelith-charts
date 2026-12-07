@@ -60,6 +60,22 @@ PERIOD = f"{FIRST:%b %Y} to {(LAST - pd.offsets.MonthBegin(1)):%b %Y}"
 
 for k, v in series.items():
     print(f"{k}: ${v[-1]:,}")
+NAMES = {"stocks": "the stock savings plan", "bonds": "the bond savings plan",
+         "savings": "the savings account", "cash": "cash"}
+def sub(key):
+    v = series[key][-1]
+    if v > saved:
+        return f'<div class="ps pos">{v / saved:.1f} times the amount saved</div>'
+    loss = saved - v
+    return f'<div class="ps">{fmt(loss)} ({loss / saved:.0%}) lost to inflation</div>'
+gainers = [NAMES[k] for k in ["stocks", "bonds", "savings", "cash"] if series[k][-1] > saved]
+if not gainers:
+    VERDICT = "After inflation, none of the four is worth more today than the amount saved:"
+elif len(gainers) == 1:
+    VERDICT = f"After inflation, only {gainers[0]} is worth more today than the amount saved:"
+else:
+    VERDICT = f"After inflation, only {', '.join(gainers[:-1])} and {gainers[-1]} are worth more today than the amount saved:"
+
 print(f"{PERIOD}: saved ${saved:,}, lost to inflation ${lost:,} ({lost / saved:.0%})")
 
 fmt = lambda v: f"${v:,.0f}"
@@ -86,6 +102,7 @@ body{{margin:0;background:var(--bg);font-family:'DM Sans',system-ui,-apple-syste
 .sav .pill .pl{{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--steel);margin-bottom:8px;}}
 .sav .pill .pv{{font-size:18px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1;}}
 .sav .pill .ps{{font-size:11px;color:var(--neg);margin-top:5px;font-variant-numeric:tabular-nums;}}
+.sav .pill .ps.pos{{color:var(--navy);}}
 .sav .cap{{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);margin-bottom:10px;}}
 .sav .chartbox{{position:relative;height:380px;margin-bottom:14px;}}
 .sav .legend{{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;margin-bottom:26px;}}
@@ -97,12 +114,12 @@ body{{margin:0;background:var(--bg);font-family:'DM Sans',system-ui,-apple-syste
 <body>
 <div class="sav">
   <div class="lbl">What $100 a month became over {YEARS} years · after inflation, in today's dollars · US data, {PERIOD}</div>
-  <p class="intro">$100 a month for {YEARS} years adds up to {fmt(saved)} saved. Its value today, after inflation:</p>
+  <p class="intro">$100 a month for {YEARS} years adds up to {fmt(saved)} saved. {VERDICT}</p>
   <div class="pills">
-    <div class="pill"><div class="pl">Stocks</div><div class="pv">{fmt(series["stocks"][-1])}</div></div>
-    <div class="pill"><div class="pl">Bonds</div><div class="pv">{fmt(series["bonds"][-1])}</div></div>
-    <div class="pill"><div class="pl">Savings account</div><div class="pv">{fmt(series["savings"][-1])}</div></div>
-    <div class="pill"><div class="pl">Cash</div><div class="pv">{fmt(series["cash"][-1])}</div><div class="ps">{fmt(lost)} ({lost / saved:.0%}) lost to inflation</div></div>
+    <div class="pill"><div class="pl">Stocks</div><div class="pv">{fmt(series["stocks"][-1])}</div>{sub("stocks")}</div>
+    <div class="pill"><div class="pl">Bonds</div><div class="pv">{fmt(series["bonds"][-1])}</div>{sub("bonds")}</div>
+    <div class="pill"><div class="pl">Savings account</div><div class="pv">{fmt(series["savings"][-1])}</div>{sub("savings")}</div>
+    <div class="pill"><div class="pl">Cash</div><div class="pv">{fmt(series["cash"][-1])}</div>{sub("cash")}</div>
   </div>
   <div class="cap">Value of the savings plan, monthly</div>
   <div class="chartbox"><canvas id="c" aria-label="Line chart: value of $100 a month over {YEARS} years in stocks, bonds, a savings account and cash, after inflation" role="img"></canvas></div>
