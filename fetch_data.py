@@ -133,7 +133,7 @@ def main():
         key = f"yahoo/{name}"
         try:
             j = json.loads(get("https://query1.finance.yahoo.com/v8/finance/chart/"
-                               f"{urllib.parse.quote(sym)}?range=max&interval=1d&events=div"))
+                               f"{urllib.parse.quote(sym)}?period1=0&period2=9999999999&interval=1d&events=div"))
             r = j["chart"]["result"][0]
             q = r["indicators"]["quote"][0]
             adj = r["indicators"].get("adjclose", [{}])[0].get("adjclose")
