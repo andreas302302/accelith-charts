@@ -1,0 +1,73 @@
+name: Data sync
+
+# Mirrors public data sources into data/ (fetch_data.py).
+# Started by cron-job.org (workflow_dispatch), daily 04:23 UTC, before the Fundstueck task (06:47 Berlin).
+# Monitoring: healthchecks.io check "Data sync" (secret HC_PING_URL); failed sources open the issue
+# "Data sync: Quellen fehlgeschlagen" (label fehler), which the Meldungen-Abgleich in accelith-monitoring
+# copies to Notion "Meldungen". The issue closes itself once all sources work again.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: data-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ERRORS_FILE: /tmp/sync_errors.txt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas
+      - name: Fetch data
+        run: python fetch_data.py
+
+      - name: Commit changed data
+        if: success() || failure()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Data sync $(date -u +%Y-%m-%d)"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Report failed sources as issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE="Data sync: Quellen fehlgeschlagen"
+          gh label create fehler --color B60205 --description "Fehler eines automatischen Laufs" --force >/dev/null
+          NR=$(gh issue list --state open --label fehler --search "\"$TITLE\" in:title" --json number --jq '.[0].number')
+          if [ -s "$ERRORS_FILE" ] || [ "${{ job.status }}" = "failure" ]; then
+            BODY=$(printf 'Lauf vom %s: %s\n\nFehlgeschlagene Quellen:\n```\n%s\n```\nDie letzte gespeicherte Datei bleibt stehen. Das Issue schließt sich von selbst, sobald alle Quellen wieder liefern.' "$(date -u +%Y-%m-%d)" "$RUN_URL" "$(cat "$ERRORS_FILE" 2>/dev/null || echo 'Lauf abgebrochen, siehe Protokoll')")
+            if [ -n "$NR" ]; then gh issue comment "$NR" --body "$BODY"; else gh issue create --title "$TITLE" --label fehler --body "$BODY"; fi
+          elif [ -n "$NR" ]; then
+            gh issue close "$NR" --comment "Lauf vom $(date -u +%Y-%m-%d): alle Quellen wieder in Ordnung. $RUN_URL"
+          fi
+
+      - name: Ping healthchecks.io (success)
+        if: success()
+        env:
+          HC: ${{ secrets.HC_PING_URL }}
+        run: '[ -z "$HC" ] || curl -fsS -m 10 --retry 3 "$HC" >/dev/null'
+      - name: Ping healthchecks.io (failure)
+        if: failure()
+        env:
+          HC: ${{ secrets.HC_PING_URL }}
+        run: '[ -z "$HC" ] || curl -fsS -m 10 --retry 3 "$HC/fail" >/dev/null'
