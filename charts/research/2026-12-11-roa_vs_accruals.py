@@ -7,7 +7,8 @@ Data: FTSE Russell, "Quality still works: Its character has changed" (November 2
 Tables 2 and 3. FTSE Developed, simulated, December 2005 to December 2025.
 Figures checked against the original paper before publication.
 
-Usage: python charts/research/2026-12-11-roa_vs_accruals.py
+Usage: python charts/research/2026-12-11-roa_vs_accruals.py [4x5]
+Default 16:9 (Ghost, X, Bluesky, Substack, Threads, LinkedIn); 4x5 for Instagram.
 """
 import os
 import sys
@@ -26,7 +27,29 @@ SUB = "Active return per year of two quality signals, FTSE Developed, simulated,
 SRC = ("Source: FTSE Russell, Quality still works: Its character has changed (November 2026), Tables 2 and 3. "
        "Simulated, back-tested results. Accrual signal favors low accruals.")
 
-fig, ax = canvas(TITLE, SUB, SRC)
+FOUR_FIVE = len(sys.argv) > 1 and sys.argv[1] == "4x5"
+
+if FOUR_FIVE:
+    import textwrap
+    import matplotlib.pyplot as plt
+    from accelith_style import NAVY, SERIF
+    fig, ax = plt.subplots(figsize=(10.8, 13.5), dpi=100)
+    fig.patch.set_facecolor(NAVY)
+    ax.set_facecolor(NAVY)
+    fig.text(0.08, 0.955, "A C C E L I T H", fontsize=15, color=MUTED, family=SERIF)
+    fig.text(0.08, 0.925, "\n".join(textwrap.wrap(TITLE, 28)), fontsize=36, color=WHITE,
+             family=SERIF, va="top", linespacing=1.15)
+    fig.text(0.08, 0.80, "\n".join(textwrap.wrap(SUB, 60)), fontsize=17, color=MUTED, va="top")
+    fig.text(0.08, 0.025, "\n".join(textwrap.wrap(SRC, 100)), fontsize=11.5, color=STEEL)
+    for side in ("top", "right", "left"):
+        ax.spines[side].set_visible(False)
+    ax.spines["bottom"].set_color(STEEL)
+    ax.tick_params(colors=MUTED, labelsize=14, length=0)
+    ax.grid(axis="y", color=STEEL, alpha=0.25, lw=0.8)
+    plt.subplots_adjust(left=0.10, right=0.95, top=0.68, bottom=0.12)
+    GROUPS = ["Standard quality\napproach", "Sector, country and\nstyle neutralized"]
+else:
+    fig, ax = canvas(TITLE, SUB, SRC)
 x = np.arange(len(GROUPS))
 w = 0.32
 b1 = ax.bar(x - w / 2, ROA, w, color=MUTED, label="Return on assets")
@@ -45,4 +68,4 @@ ax.yaxis.set_major_formatter(lambda v, _: f"{v:.1f}")
 leg = ax.legend(loc="upper right", frameon=False, fontsize=16)
 for txt in leg.get_texts():
     txt.set_color(WHITE)
-print(save(fig, "2026-12-11-roa_vs_accruals.png"))
+print(save(fig, "2026-12-11-roa_vs_accruals_4x5.png" if FOUR_FIVE else "2026-12-11-roa_vs_accruals.png"))
