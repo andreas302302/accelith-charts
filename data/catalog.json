@@ -170,7 +170,7 @@
       "source": "Yahoo Finance",
       "source_page": "https://finance.yahoo.com/quote/RSP/history",
       "last_observation": "2026-12-11",
-      "last_changed": "2026-12-13"
+      "last_changed": "2026-12-14"
     },
     "yahoo/spx": {
       "file": "data/yahoo/spx.csv",
@@ -188,7 +188,7 @@
       "source": "Yahoo Finance",
       "source_page": "https://finance.yahoo.com/quote/SPY/history",
       "last_observation": "2026-12-11",
-      "last_changed": "2026-12-13"
+      "last_changed": "2026-12-14"
     }
   }
 }
