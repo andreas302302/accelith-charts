@@ -34,8 +34,8 @@
       "unit": "percentage points",
       "source": "Federal Reserve Bank of St. Louis, FRED",
       "source_page": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2",
-      "last_observation": "2026-12-16",
-      "last_changed": "2026-12-18"
+      "last_observation": "2026-12-17",
+      "last_changed": "2026-12-19"
     },
     "fred/CPIAUCSL": {
       "file": "data/fred/CPIAUCSL.csv",
@@ -61,8 +61,8 @@
       "unit": "percent",
       "source": "Federal Reserve Bank of St. Louis, FRED",
       "source_page": "https://fred.stlouisfed.org/series/DGS10",
-      "last_observation": "2026-12-16",
-      "last_changed": "2026-12-18"
+      "last_observation": "2026-12-17",
+      "last_changed": "2026-12-19"
     },
     "fred/FEDFUNDS": {
       "file": "data/fred/FEDFUNDS.csv",
@@ -124,8 +124,8 @@
       "unit": "index",
       "source": "Federal Reserve Bank of St. Louis, FRED",
       "source_page": "https://fred.stlouisfed.org/series/VIXCLS",
-      "last_observation": "2026-12-16",
-      "last_changed": "2026-12-18"
+      "last_observation": "2026-12-17",
+      "last_changed": "2026-12-19"
     },
     "french/F-F_Momentum_Factor": {
       "file": "data/french/F-F_Momentum_Factor.csv",
@@ -169,8 +169,8 @@
       "unit": "USD; AdjClose adjusted for dividends and splits",
       "source": "Yahoo Finance",
       "source_page": "https://finance.yahoo.com/quote/RSP/history",
-      "last_observation": "2026-12-17",
-      "last_changed": "2026-12-18"
+      "last_observation": "2026-12-18",
+      "last_changed": "2026-12-19"
     },
     "yahoo/spx": {
       "file": "data/yahoo/spx.csv",
@@ -178,8 +178,8 @@
       "unit": "USD; AdjClose adjusted for dividends and splits",
       "source": "Yahoo Finance",
       "source_page": "https://finance.yahoo.com/quote/%5EGSPC/history",
-      "last_observation": "2026-12-17",
-      "last_changed": "2026-12-18"
+      "last_observation": "2026-12-18",
+      "last_changed": "2026-12-19"
     },
     "yahoo/spy": {
       "file": "data/yahoo/spy.csv",
@@ -187,8 +187,8 @@
       "unit": "USD; AdjClose adjusted for dividends and splits",
       "source": "Yahoo Finance",
       "source_page": "https://finance.yahoo.com/quote/SPY/history",
-      "last_observation": "2026-12-17",
-      "last_changed": "2026-12-18"
+      "last_observation": "2026-12-18",
+      "last_changed": "2026-12-19"
     }
   }
 }
