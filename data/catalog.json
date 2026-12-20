@@ -88,8 +88,8 @@
       "unit": "percentage points",
       "source": "Federal Reserve Bank of St. Louis, FRED",
       "source_page": "https://fred.stlouisfed.org/series/T10Y2Y",
-      "last_observation": "2026-12-17",
-      "last_changed": "2026-12-18"
+      "last_observation": "2026-12-18",
+      "last_changed": "2026-12-20"
     },
     "fred/T10Y3M": {
       "file": "data/fred/T10Y3M.csv",
@@ -170,7 +170,7 @@
       "source": "Yahoo Finance",
       "source_page": "https://finance.yahoo.com/quote/RSP/history",
       "last_observation": "2026-12-18",
-      "last_changed": "2026-12-19"
+      "last_changed": "2026-12-20"
     },
     "yahoo/spx": {
       "file": "data/yahoo/spx.csv",
@@ -179,7 +179,7 @@
       "source": "Yahoo Finance",
       "source_page": "https://finance.yahoo.com/quote/%5EGSPC/history",
       "last_observation": "2026-12-18",
-      "last_changed": "2026-12-19"
+      "last_changed": "2026-12-20"
     },
     "yahoo/spy": {
       "file": "data/yahoo/spy.csv",
@@ -188,7 +188,7 @@
       "source": "Yahoo Finance",
       "source_page": "https://finance.yahoo.com/quote/SPY/history",
       "last_observation": "2026-12-18",
-      "last_changed": "2026-12-19"
+      "last_changed": "2026-12-20"
     }
   }
 }
