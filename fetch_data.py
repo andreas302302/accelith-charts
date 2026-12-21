@@ -13,6 +13,8 @@ import io
 import json
 import os
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -70,10 +72,32 @@ SHILLER = ("https://raw.githubusercontent.com/datasets/s-and-p-500/main/data/dat
            "https://shillerdata.com/")
 
 
-def get(url):
+# FRED sometimes answers rapid requests with 403: pause between series, retry with growing waits.
+FRED_PAUSE = 2                 # seconds before each series
+FRED_WAITS = (5, 10, 20)       # seconds before retry 1, 2, 3
+FRED_RETRY_BUDGET = 360        # no more retries after this many seconds (job limit is 15 minutes)
+
+
+def get(url, timeout=120):
     req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=120) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
+
+
+def get_fred(sid, deadline):
+    """Download one FRED series; retries on 403, 429, server and network errors."""
+    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}"
+    time.sleep(FRED_PAUSE)
+    for wait in (*FRED_WAITS, None):
+        try:
+            return get(url, timeout=30)
+        except OSError as ex:  # includes HTTPError, URLError and timeouts
+            code = getattr(ex, "code", None)
+            retryable = code is None or code in (403, 429) or code >= 500
+            if wait is None or not retryable or time.monotonic() + wait > deadline:
+                raise
+            print(f"fred/{sid}: {ex}, retry in {wait}s")
+            time.sleep(wait)
 
 
 def write(rel, content):
@@ -116,10 +140,11 @@ def main():
             old = json.load(f).get("datasets", {})
     cat, errors = {}, []
 
+    deadline = time.monotonic() + FRED_RETRY_BUDGET
     for sid, title, unit in FRED:
         key = f"fred/{sid}"
         try:
-            c = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}")
+            c = get_fred(sid, deadline)
             if not c.lstrip().lower().startswith((b"observation_date", b"date")):
                 raise ValueError("unexpected content")
             cat[key] = entry(old, key, changed=write(f"fred/{sid}.csv", c), file=f"data/fred/{sid}.csv",
