@@ -3,7 +3,7 @@ a savings account and cash, after inflation. Interactive chart for the accelith.
 homepage (embedded as iframe, served by GitHub Pages), styled like the Meridian and
 Gravity track records.
 
-Data, monthly: Robert Shiller (S&P 500 price, dividends, CPI), FRED TB3MS (3-month T-bill)
+Data, monthly: Robert Shiller (S&P 500 price, dividends, CPI), Federal Reserve H.15 series TB3MS (3-month T-bill)
 and GS10 (10-year Treasury, returns derived from yield changes). $100 per month in
 today's dollars, invested at the start of each month, returns reinvested, before taxes
 and costs. The window always covers the latest 360 months with complete data.
@@ -23,7 +23,7 @@ MONTHS = YEARS * 12
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "site", "savings.html")
 
-# Monthly data: Shiller (S&P 500 price, dividends, CPI), FRED TB3MS (3-month T-bill) and GS10 (10-year Treasury)
+# Monthly data: Shiller (S&P 500 price, dividends, CPI), Federal Reserve H.15 series TB3MS (3-month T-bill) and GS10 (10-year Treasury)
 sh = shiller()
 tb = fred("TB3MS") / 100
 gs = fred("GS10") / 100
@@ -124,7 +124,7 @@ body{{margin:0;background:var(--bg);font-family:'DM Sans',system-ui,-apple-syste
   <div class="cap">Value of the savings plan, monthly</div>
   <div class="chartbox"><canvas id="c" aria-label="Line chart: value of $100 a month over {YEARS} years in stocks, bonds, a savings account and cash, after inflation" role="img"></canvas></div>
   <div class="legend" id="lg"></div>
-  <div class="disc">Monthly saving of $100 in today's dollars, invested at the start of each month, returns reinvested, before taxes and costs. Monthly data: S&amp;P 500 including dividends and US consumer prices from Robert Shiller; 3-month US Treasury bill rate and 10-year US Treasury yield from FRED, with bond returns derived from yield changes. Past performance is not a reliable indicator of future results. Not investment advice.</div>
+  <div class="disc">Monthly saving of $100 in today's dollars, invested at the start of each month, returns reinvested, before taxes and costs. Monthly data: S&amp;P 500 including dividends and US consumer prices from Robert Shiller; 3-month US Treasury bill rate and 10-year US Treasury yield from the Federal Reserve (H.15), with bond returns derived from yield changes. Past performance is not a reliable indicator of future results. Not investment advice.</div>
 </div>
 <script src="assets/chart.umd.min.js"></script>
 <script>

@@ -59,7 +59,8 @@ def main():
     data_end = max(fred(i).loc[a.start:a.end].index[-1] for i in [a.fred] + ([a.fred2] if a.fred2 else []))
     ids = [a.fred] + ([a.fred2] if a.fred2 else [])
     src = "; ".join(f"{cat['fred/' + i]['title']} ({i})" for i in ids)
-    source = f"Source: FRED, Federal Reserve Bank of St. Louis: {src}. Data through {data_end:%b %d, %Y}."
+    origin = "; ".join(dict.fromkeys(cat["fred/" + i]["source"] for i in ids))
+    source = f"Source: {origin}: {src}. Data through {data_end:%b %d, %Y}."
 
     if a.format == "4x5":
         import textwrap

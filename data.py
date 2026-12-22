@@ -39,7 +39,7 @@ def catalog():
 
 
 def fred(series_id):
-    """FRED series as float Series indexed by date (missing values dropped)."""
+    """Interest rate or CPI series (Federal Reserve H.15, BLS; named by FRED ID) as float Series indexed by date (missing values dropped)."""
     df = pd.read_csv(io.BytesIO(_read(f"data/fred/{series_id}.csv")))
     df.columns = ["date", "value"]
     df["value"] = pd.to_numeric(df["value"], errors="coerce")
