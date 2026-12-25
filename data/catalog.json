@@ -142,8 +142,8 @@
       "unit": "USD; AdjClose adjusted for dividends and splits",
       "source": "Yahoo Finance",
       "source_page": "https://finance.yahoo.com/quote/RSP/history",
-      "last_observation": "2026-12-23",
-      "last_changed": "2026-12-24"
+      "last_observation": "2026-12-24",
+      "last_changed": "2026-12-25"
     },
     "yahoo/spx": {
       "file": "data/yahoo/spx.csv",
@@ -151,8 +151,8 @@
       "unit": "USD; AdjClose adjusted for dividends and splits",
       "source": "Yahoo Finance",
       "source_page": "https://finance.yahoo.com/quote/%5EGSPC/history",
-      "last_observation": "2026-12-23",
-      "last_changed": "2026-12-24"
+      "last_observation": "2026-12-24",
+      "last_changed": "2026-12-25"
     },
     "yahoo/spy": {
       "file": "data/yahoo/spy.csv",
@@ -160,8 +160,8 @@
       "unit": "USD; AdjClose adjusted for dividends and splits",
       "source": "Yahoo Finance",
       "source_page": "https://finance.yahoo.com/quote/SPY/history",
-      "last_observation": "2026-12-23",
-      "last_changed": "2026-12-24"
+      "last_observation": "2026-12-24",
+      "last_changed": "2026-12-25"
     }
   }
 }
