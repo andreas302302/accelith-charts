@@ -121,12 +121,12 @@ def line_video(main, out, title, subtitle, source, main_label, caption,
     ax.grid(axis="y", color=STEEL, alpha=0.25, lw=0.8)
 
     gl, = ax.plot([], [], color=GOLD, lw=4)
-    gd = ax.scatter([], [], color=GOLD, s=90, zorder=3)
+    gd = ax.scatter([], [], color=GOLD, s=90, zorder=3, clip_on=False)
     glab = ax.annotate("", (x[-1], yv[-1]), xytext=(14, 0), textcoords="offset points",
                        va="center", color=GOLD, fontsize=22 * s, annotation_clip=False)
     if second is not None:
         bl, = ax.plot([], [], color=MUTED, lw=3.5)
-        bd = ax.scatter([], [], color=MUTED, s=80, zorder=3)
+        bd = ax.scatter([], [], color=MUTED, s=80, zorder=3, clip_on=False)
         blab = ax.annotate("", (x2[-1], y2[-1]), xytext=(14, 0), textcoords="offset points",
                            va="center", color=MUTED, fontsize=22 * s, annotation_clip=False)
     year_txt = fig.text(0.07, L["counter"], "", fontsize=34 * s, color=WHITE, family=SANS)
