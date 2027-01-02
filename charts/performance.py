@@ -1,4 +1,4 @@
-"""Performance chart for Meridian, Gravity and (later) Value Select.
+"""Performance chart for Meridian, Gravity and Value Select.
 
 Reads a public track_record.json (fields as_of, go_live, benchmark, optional
 benchmark_c, series with d, s, b and optional c) and draws the live period
@@ -7,6 +7,7 @@ never shown. Format 4:5 (1080 x 1350 px).
 
 python charts/performance.py meridian
 python charts/performance.py gravity
+python charts/performance.py value-select
 """
 import json
 import os
@@ -26,6 +27,7 @@ PRODUCTS = {
     "value-select": dict(name="Value Select", url="https://raw.githubusercontent.com/andreas302302/value-select-public/main/track_record.json"),
 }
 LIGHT = "#C5D0DE"  # second benchmark line, light steel
+LABEL_MARGIN = 0.04  # free space to the right of the end labels, share of figure width
 
 
 def load(url):
@@ -79,7 +81,7 @@ def chart(product, out=None, as_of=None):
     ends = []
     for col, label, color, lw in lines:
         ax.plot(live.index, live[col], color=color, lw=lw, solid_capstyle="round")
-        ax.scatter([end], [live[col].iloc[-1]], color=color, s=70, zorder=3)
+        ax.scatter([end], [live[col].iloc[-1]], color=color, s=70, zorder=3, clip_on=False)
         ends.append([live[col].iloc[-1], f"{label} {pct(live[col].iloc[-1])}", color])
     # keep end labels apart
     ends.sort(key=lambda e: e[0])
@@ -89,9 +91,8 @@ def chart(product, out=None, as_of=None):
     for i in range(1, len(ends)):
         if ends[i][0] - ends[i - 1][0] < gap:
             ends[i][0] = ends[i - 1][0] + gap
-    for y, text, color in ends:
-        ax.annotate(text, (end, y), xytext=(14, 0), textcoords="offset points", va="center",
-                    color=color, fontsize=21, annotation_clip=False)
+    notes = [ax.annotate(text, (end, y), xytext=(14, 0), textcoords="offset points", va="center",
+                         color=color, fontsize=21, annotation_clip=False) for y, text, color in ends]
 
     ax.axhline(100, color=STEEL, lw=1, alpha=0.6)
     ax.set_ylim(lo - span * 0.15, hi + span * 0.15)
@@ -101,7 +102,9 @@ def chart(product, out=None, as_of=None):
         ax.xaxis.set_major_locator(mdates.WeekdayLocator(byweekday=mdates.MO, interval=2 if days > 45 else 1))
         ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %-d"))
     else:
-        ax.xaxis.set_major_locator(mdates.MonthLocator(interval=max(1, days // 240)))
+        # at most about five month labels, always on the same calendar months
+        step = next((m for m in (1, 2, 3, 6) if days / 30.4 / m <= 5), 12)
+        ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=range(1, 13, step)))
         ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
     for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
@@ -109,6 +112,13 @@ def chart(product, out=None, as_of=None):
     ax.tick_params(colors=MUTED, labelsize=16, length=0)
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:g}"))
     ax.grid(axis="y", color=STEEL, alpha=0.25, lw=0.8)
+
+    # long end labels: narrow the plot until they fit, otherwise keep the layout
+    fig.canvas.draw()
+    overhang = max(n.get_window_extent().x1 for n in notes) / fig.bbox.width - (1 - LABEL_MARGIN)
+    if overhang > 0:
+        box = ax.get_position()
+        ax.set_position([box.x0, box.y0, box.width - overhang, box.height])
 
     out = out or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "output",
                               f"performance_{product}_{end:%Y-%m-%d}.png")
